@@ -97,6 +97,31 @@ class TestYouTubeTranscriptApi(TestCase):
             self.ref_transcript,
         )
 
+    def test_fetch_hello_snippets(self):
+        responses.replace(
+            responses.GET,
+            "https://www.youtube.com/api/timedtext",
+            body="""\
+<transcript>
+  <text start="0" dur="1">Hello</text>
+  <text start="0" dur="1">Hello</text>
+  <text start="5" dur="1">Hello</text>
+</transcript>
+""",
+            content_type="text/xml",
+        )
+
+        transcript = YouTubeTranscriptApi().fetch("GJLlxj_dtq8")
+
+        self.assertEqual(
+            transcript.to_raw_data(),
+            [
+                {"text": "Hello", "start": 0.0, "duration": 1.0},
+                {"text": "Hello", "start": 0.0, "duration": 1.0},
+                {"text": "Hello", "start": 5.0, "duration": 1.0},
+            ],
+        )
+
     def test_fetch_formatted(self):
         transcript = YouTubeTranscriptApi().fetch(
             "GJLlxj_dtq8", preserve_formatting=True
