@@ -1,4 +1,4 @@
-from typing import Optional, Iterable
+from typing import Optional, List, Tuple, Union
 
 from requests import Session
 from requests.adapters import HTTPAdapter
@@ -51,7 +51,7 @@ class YouTubeTranscriptApi:
     def fetch(
         self,
         video_id: str,
-        languages: Iterable[str] = ("en",),
+        languages: Union[List[str], Tuple[str, ...]] = ("en",),
         preserve_formatting: bool = False,
     ) -> FetchedTranscript:
         """

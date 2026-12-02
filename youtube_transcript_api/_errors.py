@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Iterable, Optional, List
+from typing import Optional, List, Tuple, Union
 
 from requests import HTTPError
 
@@ -250,7 +250,7 @@ class NoTranscriptFound(CouldNotRetrieveTranscript):
     def __init__(
         self,
         video_id: str,
-        requested_language_codes: Iterable[str],
+        requested_language_codes: Union[List[str], Tuple[str, ...]],
         transcript_data: "TranscriptList",  # noqa: F821
     ):
         self._requested_language_codes = requested_language_codes
