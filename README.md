@@ -67,6 +67,16 @@
 </p>
 
 <p align="center">
+  <a href="https://www.importly.io/?utm_source=youtube-transcript-api&utm_medium=sponsorship&utm_campaign=library-readme">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/24ecfbbe-b99e-4235-a7cb-1841d78f9712">
+      <source media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/d6246b11-cf9e-494b-a9a7-f1fa10d50923">
+      <img alt="Importly" src="https://github.com/user-attachments/assets/d6246b11-cf9e-494b-a9a7-f1fa10d50923" height="50px" style="vertical-align: middle;">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
   <a href="https://transcriptapi.com/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/2e39f6f9-71dc-407b-a465-4c37f1f22e28">
