@@ -3,7 +3,7 @@ from enum import Enum
 from itertools import chain
 
 from html import unescape
-from typing import List, Dict, Iterator, Iterable, Pattern, Optional
+from typing import List, Dict, Iterator, Iterable, Pattern, Optional, Tuple, Union
 
 from defusedxml import ElementTree
 
@@ -255,7 +255,9 @@ class TranscriptList:
             self._generated_transcripts.values(),
         )
 
-    def find_transcript(self, language_codes: Iterable[str]) -> Transcript:
+    def find_transcript(
+        self, language_codes: Union[List[str], Tuple[str, ...]]
+    ) -> Transcript:
         """
         Finds a transcript for a given language code. Manually created transcripts are returned first and only if none
         are found, generated transcripts are used. If you only want generated transcripts use
@@ -271,7 +273,9 @@ class TranscriptList:
             [self._manually_created_transcripts, self._generated_transcripts],
         )
 
-    def find_generated_transcript(self, language_codes: Iterable[str]) -> Transcript:
+    def find_generated_transcript(
+        self, language_codes: Union[List[str], Tuple[str, ...]]
+    ) -> Transcript:
         """
         Finds an automatically generated transcript for a given language code.
 
@@ -283,7 +287,7 @@ class TranscriptList:
         return self._find_transcript(language_codes, [self._generated_transcripts])
 
     def find_manually_created_transcript(
-        self, language_codes: Iterable[str]
+        self, language_codes: Union[List[str], Tuple[str, ...]]
     ) -> Transcript:
         """
         Finds a manually created transcript for a given language code.
@@ -299,7 +303,7 @@ class TranscriptList:
 
     def _find_transcript(
         self,
-        language_codes: Iterable[str],
+        language_codes: Union[List[str], Tuple[str, ...]],
         transcript_dicts: List[Dict[str, Transcript]],
     ) -> Transcript:
         for language_code in language_codes:
