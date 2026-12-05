@@ -53,6 +53,7 @@ class YouTubeTranscriptApi:
         video_id: str,
         languages: Union[List[str], Tuple[str, ...]] = ("en",),
         preserve_formatting: bool = False,
+        deduplicate: bool = False,
     ) -> FetchedTranscript:
         """
         Retrieves the transcript for a single video. This is just a shortcut for
@@ -66,12 +67,21 @@ class YouTubeTranscriptApi:
             german transcript (de) and then fetch the english transcript (en) if
             it fails to do so. This defaults to ["en"].
         :param preserve_formatting: whether to keep select HTML text formatting
+        :param deduplicate: whether to remove consecutive snippets with identical
+            text, start time, and duration. Defaults to False
         """
-        return (
-            self.list(video_id)
-            .find_transcript(languages)
-            .fetch(preserve_formatting=preserve_formatting)
+        transcript = self.list(video_id).find_transcript(languages).fetch(
+            preserve_formatting=preserve_formatting
         )
+
+        if deduplicate:
+            unique_snippets = []
+            for snippet in transcript.snippets:
+                if not unique_snippets or snippet != unique_snippets[-1]:
+                    unique_snippets.append(snippet)
+            transcript.snippets[:] = unique_snippets
+
+        return transcript
 
     def list(
         self,
