@@ -68,9 +68,8 @@ class YouTubeTranscriptApi:
             it fails to do so. This defaults to ["en"].
         :param preserve_formatting: whether to keep select HTML text formatting
         :param deduplicate: whether to remove consecutive snippets with identical
-            text, start time, and duration. Defaults to False.        
+            text, start time, and duration. Defaults to False
         """
-       
         transcript = self.list(video_id).find_transcript(languages).fetch(
             preserve_formatting=preserve_formatting
         )

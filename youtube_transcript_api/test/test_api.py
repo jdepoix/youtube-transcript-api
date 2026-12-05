@@ -112,7 +112,6 @@ class TestYouTubeTranscriptApi(TestCase):
         )
 
         transcript = YouTubeTranscriptApi().fetch("GJLlxj_dtq8")
-        
 
         self.assertEqual(
             transcript.to_raw_data(),
