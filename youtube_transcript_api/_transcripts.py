@@ -127,10 +127,14 @@ class Transcript:
             for translation_language in translation_languages
         }
 
-    def fetch(self, preserve_formatting: bool = False) -> FetchedTranscript:
+    def fetch(
+        self, preserve_formatting: bool = False, deduplicate: bool = False
+    ) -> FetchedTranscript:
         """
         Loads the actual transcript data.
         :param preserve_formatting: whether to keep select HTML text formatting
+        :param deduplicate: whether to remove consecutive snippets with identical
+            text, start time, and duration. Defaults to False.
         """
         if "&exp=xpe" in self._url:
             raise PoTokenRequired(self.video_id)
@@ -138,6 +142,14 @@ class Transcript:
         snippets = _TranscriptParser(preserve_formatting=preserve_formatting).parse(
             _raise_http_errors(response, self.video_id).text,
         )
+
+        if deduplicate:
+            unique_snippets = []
+            for snippet in snippets:
+                if not unique_snippets or snippet != unique_snippets[-1]:
+                    unique_snippets.append(snippet)
+            snippets = unique_snippets
+
         return FetchedTranscript(
             snippets=snippets,
             video_id=self.video_id,
