@@ -58,8 +58,9 @@ class YouTubeTranscriptApi:
         """
         Retrieves the transcript for a single video. This is just a shortcut for
         calling:
-        `YouTubeTranscriptApi().list(video_id).find_transcript(languages).fetch(preserve_formatting=preserve_formatting)`
-
+        `YouTubeTranscriptApi().list(video_id).find_transcript(languages).fetch(
+            preserve_formatting=preserve_formatting, deduplicate=deduplicate
+        )`
         :param video_id: the ID of the video you want to retrieve the transcript for.
             Make sure that this is the actual ID, NOT the full URL to the video!
         :param languages: A list of language codes in a descending priority. For
@@ -70,18 +71,10 @@ class YouTubeTranscriptApi:
         :param deduplicate: whether to remove consecutive snippets with identical
             text, start time, and duration. Defaults to False
         """
-        transcript = self.list(video_id).find_transcript(languages).fetch(
-            preserve_formatting=preserve_formatting
+        return self.list(video_id).find_transcript(languages).fetch(
+            preserve_formatting=preserve_formatting,
+            deduplicate=deduplicate,
         )
-
-        if deduplicate:
-            unique_snippets = []
-            for snippet in transcript.snippets:
-                if not unique_snippets or snippet != unique_snippets[-1]:
-                    unique_snippets.append(snippet)
-            transcript.snippets[:] = unique_snippets
-
-        return transcript
 
     def list(
         self,
