@@ -281,6 +281,36 @@ class TestYouTubeTranscriptCli(TestCase):
 
         self.transcript_mock.translate.assert_any_call("cz")
 
+    def test_argument_parsing__preserve_formatting(self):
+        parsed_args = YouTubeTranscriptCli("v1 v2".split())._parse_args()
+        self.assertFalse(parsed_args.preserve_formatting)
+
+        parsed_args = YouTubeTranscriptCli(
+            "v1 v2 --preserve-formatting".split()
+        )._parse_args()
+        self.assertTrue(parsed_args.preserve_formatting)
+
+    def test_run__preserve_formatting(self):
+        YouTubeTranscriptCli(["v1", "--preserve-formatting"]).run()
+
+        self.transcript_mock.fetch.assert_called_once_with(preserve_formatting=True)
+
+    def test_run__preserve_formatting__translate(self):
+        translated = MagicMock()
+        translated.fetch.return_value = self.transcript_mock.fetch.return_value
+        self.transcript_mock.translate.return_value = translated
+
+        YouTubeTranscriptCli(["v1", "--translate", "cz", "--preserve-formatting"]).run()
+
+        self.transcript_mock.translate.assert_called_once_with("cz")
+        translated.fetch.assert_called_once_with(preserve_formatting=True)
+        self.transcript_mock.fetch.assert_not_called()
+
+    def test_run__plain_output_by_default(self):
+        YouTubeTranscriptCli(["v1"]).run()
+
+        self.transcript_mock.fetch.assert_called_once_with(preserve_formatting=False)
+
     def test_run__list_transcripts(self):
         YouTubeTranscriptCli("--list-transcripts v1 v2".split()).run()
 
