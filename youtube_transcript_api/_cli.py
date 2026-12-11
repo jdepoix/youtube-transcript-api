@@ -90,7 +90,7 @@ class YouTubeTranscriptCli:
         if parsed_args.translate:
             transcript = transcript.translate(parsed_args.translate)
 
-        return transcript.fetch()
+        return transcript.fetch(preserve_formatting=parsed_args.preserve_formatting)
 
     def _get_version(self):
         try:
@@ -163,6 +163,11 @@ class YouTubeTranscriptCli:
                 "--list-transcripts feature to find out which languages are translatable and which translation "
                 "languages are available."
             ),
+        )
+        parser.add_argument(
+            "--preserve-formatting",
+            action="store_true",
+            help="Keep supported HTML formatting tags in the subtitle text.",
         )
         parser.add_argument(
             "--webshare-proxy-username",

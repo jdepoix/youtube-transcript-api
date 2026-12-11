@@ -559,6 +559,12 @@ json using the following line:
 youtube_transcript_api <first_video_id> <second_video_id> ... --languages de en --format json > transcripts.json
 ```  
 
+By default the CLI strips formatting from subtitle text. Add `--preserve-formatting` to keep supported HTML tags such as `<i>` and `<b>`:
+
+```sh
+youtube_transcript_api <video_id> --preserve-formatting
+```
+
 Translating transcripts using the CLI is also possible:
 
 ```  
