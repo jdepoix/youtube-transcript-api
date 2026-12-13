@@ -7,19 +7,22 @@ on:
       - '**'
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   static-checks:
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Python 3.9
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: 3.9
       - name: Install dependencies
         run: |
-          pip install poetry poethepoet
+          pip install "poetry==2.5.3" "poethepoet==0.49.0"
           poetry install --only dev
       - name: Format
         run: poe ci-format
@@ -34,20 +37,20 @@ jobs:
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: |
-          pip install poetry poethepoet
+          pip install "poetry==2.5.3" "poethepoet==0.49.0"
           poetry install --with test
       - name: Run tests
         run: |
           poe ci-test
       - name: Report intermediate coverage report
-        uses: coverallsapp/github-action@v2
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           file: coverage.xml
           format: cobertura
@@ -60,18 +63,18 @@ jobs:
 
     steps:
       - name: Finalize coverage report
-        uses: coverallsapp/github-action@v2
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
         with:
           parallel-finished: true
           carryforward: "run-python-3.8,run-python-3.9,run-python-3.10,run-python-3.11,run-python-3.12,run-python-3.13,run-python-3.14,run-python-3.15"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Python 3.9
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: 3.9
       - name: Install dependencies
         run: |
-          pip install poetry poethepoet
+          pip install "poetry==2.5.3" "poethepoet==0.49.0"
           poetry install --with test
       - name: Check coverage
         run: poe coverage
@@ -82,14 +85,14 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Set up Python 3.9
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: 3.9
       - name: Install dependencies
         run: |
-          pip install poetry
+          pip install "poetry==2.5.3"
           poetry install
       - name: Build
         run: poetry build
