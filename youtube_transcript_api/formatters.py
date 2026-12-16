@@ -141,7 +141,8 @@ class _TextBasedFormatter(TextFormatter):
                 self._seconds_to_timestamp(line.start),
                 self._seconds_to_timestamp(
                     transcript[i + 1].start
-                    if i < len(transcript) - 1 and transcript[i + 1].start < end
+                    if i < len(transcript) - 1
+                    and line.start < transcript[i + 1].start < end
                     else end
                 ),
             )

@@ -44,6 +44,20 @@ class TestFormatters(TestCase):
         with self.assertRaises(NotImplementedError):
             Formatter().format_transcripts([self.transcript])
 
+    def test_simultaneous_cues_keep_their_duration(self):
+        self.transcript.snippets = [
+            FetchedTranscriptSnippet(text="First", start=1.0, duration=1.5),
+            FetchedTranscriptSnippet(text="Second", start=1.0, duration=2.0),
+        ]
+        self.assertIn(
+            "00:00:01,000 --> 00:00:02,500\nFirst",
+            SRTFormatter().format_transcript(self.transcript),
+        )
+        self.assertIn(
+            "00:00:01.000 --> 00:00:02.500\nFirst",
+            WebVTTFormatter().format_transcript(self.transcript),
+        )
+
     def test_srt_formatter_starting(self):
         content = SRTFormatter().format_transcript(self.transcript)
         lines = content.split("\n")
