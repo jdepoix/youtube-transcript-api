@@ -10,6 +10,7 @@ import responses
 
 from youtube_transcript_api import (
     YouTubeTranscriptApi,
+    TranscriptList,
     TranscriptsDisabled,
     NoTranscriptFound,
     VideoUnavailable,
@@ -42,6 +43,33 @@ def get_asset_path(filename: str) -> Path:
 def load_asset(filename: str):
     with open(get_asset_path(filename), mode="rb") as file:
         return file.read()
+
+
+class TestTranscriptList(TestCase):
+    def test_language_names_accept_simple_text_and_multiple_runs(self):
+        for name in (
+            {"simpleText": "English (US)"},
+            {"runs": [{"text": "English"}, {"text": " (US)"}]},
+        ):
+            with self.subTest(name=name):
+                captions = {
+                    "captionTracks": [
+                        {
+                            "languageCode": "en",
+                            "baseUrl": "https://example.org/captions",
+                            "name": name,
+                            "isTranslatable": True,
+                        }
+                    ],
+                    "translationLanguages": [
+                        {"languageCode": "en-US", "languageName": name}
+                    ],
+                }
+                with requests.Session() as client:
+                    tracks = TranscriptList.build(client, "video", captions)
+                    track = tracks.find_transcript(["en"])
+                    self.assertEqual(track.language, "English (US)")
+                    self.assertEqual(track.translate("en-US").language, "English (US)")
 
 
 class TestYouTubeTranscriptApi(TestCase):
