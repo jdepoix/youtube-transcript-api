@@ -149,6 +149,10 @@ class _TextBasedFormatter(TextFormatter):
 
         return self._format_transcript_header(lines)
 
+    def _remove_empty_lines(self, text: str) -> str:
+        # An empty line ends a cue in SRT and WebVTT
+        return "\n".join(line for line in text.split("\n") if line.strip())
+
 
 class SRTFormatter(_TextBasedFormatter):
     def _format_timestamp(self, hours: int, mins: int, secs: int, ms: int) -> str:
@@ -160,7 +164,9 @@ class SRTFormatter(_TextBasedFormatter):
     def _format_transcript_helper(
         self, i: int, time_text: str, snippet: FetchedTranscriptSnippet
     ) -> str:
-        return "{}\n{}\n{}".format(i + 1, time_text, snippet.text)
+        return "{}\n{}\n{}".format(
+            i + 1, time_text, self._remove_empty_lines(snippet.text)
+        )
 
 
 class WebVTTFormatter(_TextBasedFormatter):
@@ -179,7 +185,7 @@ class WebVTTFormatter(_TextBasedFormatter):
         # https://www.w3.org/TR/webvtt1/#webvtt-cue-text-span
         return "{}\n{}".format(
             time_text,
-            snippet.text.replace("-->", "--&gt;"),
+            self._remove_empty_lines(snippet.text).replace("-->", "--&gt;"),
         )
 
 
