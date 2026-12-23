@@ -1,3 +1,4 @@
+import copyreg
 from pathlib import Path
 from typing import Optional, List, Tuple, Union
 
@@ -51,6 +52,10 @@ class CouldNotRetrieveTranscript(YouTubeTranscriptApiException):
     def __init__(self, video_id: str):
         self.video_id = video_id
         super().__init__()
+
+    def __reduce__(self):
+        # The default calls __init__ with self.args, which is empty.
+        return copyreg.__newobj__, (type(self),), self.__dict__
 
     def _build_error_message(self) -> str:
         error_message = self.ERROR_MESSAGE.format(
