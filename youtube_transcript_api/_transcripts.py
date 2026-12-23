@@ -204,6 +204,12 @@ class TranscriptList:
         self._translation_languages = translation_languages
 
     @staticmethod
+    def _language_name(label: Dict) -> str:
+        if "simpleText" in label:
+            return label["simpleText"]
+        return "".join(run["text"] for run in label["runs"])
+
+    @staticmethod
     def build(
         http_client: Session, video_id: str, captions_json: Dict
     ) -> "TranscriptList":
@@ -217,7 +223,9 @@ class TranscriptList:
         """
         translation_languages = [
             _TranslationLanguage(
-                language=translation_language["languageName"]["runs"][0]["text"],
+                language=TranscriptList._language_name(
+                    translation_language["languageName"]
+                ),
                 language_code=translation_language["languageCode"],
             )
             for translation_language in captions_json.get("translationLanguages", [])
@@ -236,7 +244,7 @@ class TranscriptList:
                 http_client,
                 video_id,
                 caption["baseUrl"].replace("&fmt=srv3", ""),
-                caption["name"]["runs"][0]["text"],
+                TranscriptList._language_name(caption["name"]),
                 caption["languageCode"],
                 caption.get("kind", "") == "asr",
                 translation_languages if caption.get("isTranslatable", False) else [],
