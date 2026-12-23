@@ -10,6 +10,7 @@ from defusedxml import ElementTree
 import re
 
 from requests import HTTPError, Session, Response
+from requests.exceptions import RetryError
 
 from .proxies import ProxyConfig
 from ._settings import WATCH_URL, INNERTUBE_CONTEXT, INNERTUBE_API_URL
@@ -90,6 +91,13 @@ class _PlayabilityFailedReason(str, Enum):
     VIDEO_UNAVAILABLE = "This video is unavailable"
 
 
+def _to_ip_blocked(error: RetryError, video_id: str) -> IpBlocked:
+    # A session passed in by the user may also retry other status codes
+    if "too many 429 error responses" not in str(error):
+        raise error
+    return IpBlocked(video_id)
+
+
 def _raise_http_errors(response: Response, video_id: str) -> Response:
     try:
         if response.status_code == 429:
@@ -134,7 +142,10 @@ class Transcript:
         """
         if "&exp=xpe" in self._url:
             raise PoTokenRequired(self.video_id)
-        response = self._http_client.get(self._url)
+        try:
+            response = self._http_client.get(self._url)
+        except RetryError as exception:
+            raise _to_ip_blocked(exception, self.video_id) from exception
         snippets = _TranscriptParser(preserve_formatting=preserve_formatting).parse(
             _raise_http_errors(response, self.video_id).text,
         )
@@ -366,6 +377,10 @@ class TranscriptListFetcher:
             api_key = self._extract_innertube_api_key(html, video_id)
             innertube_data = self._fetch_innertube_data(video_id, api_key)
             return self._extract_captions_json(innertube_data, video_id)
+        except RetryError as exception:
+            raise _to_ip_blocked(exception, video_id).with_proxy_config(
+                self._proxy_config
+            ) from exception
         except RequestBlocked as exception:
             retries = (
                 0
