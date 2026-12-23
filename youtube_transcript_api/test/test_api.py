@@ -391,6 +391,41 @@ class TestYouTubeTranscriptApi(TestCase):
         )
         to_requests_dict.assert_any_call()
 
+    def test_fetch__with_proxy_overrides_environment_proxy(self):
+        environment_proxy = "http://environment-proxy:8080"
+        configured_proxy = "http://configured-proxy:8080"
+
+        with patch.dict(
+            os.environ,
+            {
+                "HTTPS_PROXY": environment_proxy,
+                "https_proxy": environment_proxy,
+                "NO_PROXY": "",
+                "no_proxy": "",
+            },
+        ):
+            YouTubeTranscriptApi(
+                proxy_config=GenericProxyConfig(https_url=configured_proxy)
+            ).fetch("GJLlxj_dtq8")
+            configured_calls = list(responses.calls)
+            responses.calls.reset()
+            YouTubeTranscriptApi().fetch("GJLlxj_dtq8")
+
+        self.assertEqual(
+            [
+                (urlparse(call.request.url).path, call.request.req_kwargs["proxies"])
+                for call in configured_calls
+            ],
+            [
+                (path, {"http": configured_proxy, "https": configured_proxy})
+                for path in ("/watch", "/youtubei/v1/player", "/api/timedtext")
+            ],
+        )
+        for call in responses.calls:
+            self.assertEqual(
+                call.request.req_kwargs["proxies"]["https"], environment_proxy
+            )
+
     @patch("youtube_transcript_api.proxies.GenericProxyConfig.to_requests_dict")
     def test_fetch__with_proxy_prevent_alive_connections(self, to_requests_dict):
         proxy_config = WebshareProxyConfig(
