@@ -7,6 +7,8 @@ from urllib.parse import urlparse, parse_qs
 
 import requests
 import responses
+from requests.adapters import HTTPAdapter
+from urllib3 import Retry
 
 from youtube_transcript_api import (
     YouTubeTranscriptApi,
@@ -294,6 +296,46 @@ class TestYouTubeTranscriptApi(TestCase):
 
         with self.assertRaises(IpBlocked):
             YouTubeTranscriptApi().fetch("abc")
+
+    def test_fetch__exception_if_watch_request_limit_reached_after_retries(self):
+        responses.replace(responses.GET, "https://www.youtube.com/watch", status=429)
+        proxy_config = WebshareProxyConfig(
+            proxy_username="username",
+            proxy_password="password",
+            retries_when_blocked=2,
+        )
+
+        with self.assertRaises(IpBlocked) as cm:
+            YouTubeTranscriptApi(proxy_config=proxy_config).fetch("abc")
+
+        self.assertEqual(len(responses.calls), 3)
+        self.assertEqual(cm.exception._proxy_config, proxy_config)
+
+    def test_fetch__exception_if_timedtext_request_limit_reached_after_retries(
+        self,
+    ):
+        responses.replace(
+            responses.GET, "https://www.youtube.com/api/timedtext", status=429
+        )
+        proxy_config = WebshareProxyConfig(
+            proxy_username="username",
+            proxy_password="password",
+            retries_when_blocked=2,
+        )
+
+        with self.assertRaises(IpBlocked):
+            YouTubeTranscriptApi(proxy_config=proxy_config).fetch("GJLlxj_dtq8")
+
+    def test_fetch__retry_error_of_other_status_is_not_ip_blocked(self):
+        responses.replace(responses.GET, "https://www.youtube.com/watch", status=500)
+        http_client = requests.Session()
+        http_client.mount(
+            "https://",
+            HTTPAdapter(max_retries=Retry(total=1, status_forcelist=[500])),
+        )
+
+        with self.assertRaises(requests.exceptions.RetryError):
+            YouTubeTranscriptApi(http_client=http_client).fetch("abc")
 
     def test_fetch__exception_if_age_restricted(self):
         responses.replace(
