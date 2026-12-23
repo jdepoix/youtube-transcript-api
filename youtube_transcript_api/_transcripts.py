@@ -134,7 +134,9 @@ class Transcript:
         """
         if "&exp=xpe" in self._url:
             raise PoTokenRequired(self.video_id)
-        response = self._http_client.get(self._url)
+        response = self._http_client.get(
+            self._url, proxies=dict(self._http_client.proxies)
+        )
         snippets = _TranscriptParser(preserve_formatting=preserve_formatting).parse(
             _raise_http_errors(response, self.video_id).text,
         )
@@ -443,7 +445,10 @@ class TranscriptListFetcher:
         return html
 
     def _fetch_html(self, video_id: str) -> str:
-        response = self._http_client.get(WATCH_URL.format(video_id=video_id))
+        response = self._http_client.get(
+            WATCH_URL.format(video_id=video_id),
+            proxies=dict(self._http_client.proxies),
+        )
         return unescape(_raise_http_errors(response, video_id).text)
 
     def _fetch_innertube_data(self, video_id: str, api_key: str) -> Dict:
@@ -453,6 +458,7 @@ class TranscriptListFetcher:
                 "context": INNERTUBE_CONTEXT,
                 "videoId": video_id,
             },
+            proxies=dict(self._http_client.proxies),
         )
         data = _raise_http_errors(response, video_id).json()
         return data
