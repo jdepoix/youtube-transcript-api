@@ -176,6 +176,29 @@ class TestFormatters(TestCase):
         with self.assertRaises(FormatterLoader.UnknownFormatterType):
             FormatterLoader().load("png")
 
+    def test_cue_formatters_remove_empty_lines(self):
+        transcript = FetchedTranscript(
+            snippets=[
+                FetchedTranscriptSnippet(text="one\n\ntwo", start=0.0, duration=1.0),
+                FetchedTranscriptSnippet(text="\nlead", start=1.0, duration=1.0),
+            ],
+            video_id="vid",
+            language="English",
+            language_code="en",
+            is_generated=False,
+        )
+
+        self.assertEqual(
+            SRTFormatter().format_transcript(transcript),
+            "1\n00:00:00,000 --> 00:00:01,000\none\ntwo\n\n"
+            "2\n00:00:01,000 --> 00:00:02,000\nlead\n",
+        )
+        self.assertEqual(
+            WebVTTFormatter().format_transcript(transcript),
+            "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\none\ntwo\n\n"
+            "00:00:01.000 --> 00:00:02.000\nlead\n",
+        )
+
 
 class WebVTTFormatterEscapeTest(TestCase):
     def test_webvtt_formatter_escapes_arrow_in_cue_text(self):
