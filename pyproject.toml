@@ -36,6 +36,12 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
 ]
+exclude = [
+    "youtube_transcript_api/test",
+]
+include = [
+    { path = "youtube_transcript_api/test", format = "sdist" },
+]
 
 [tool.poetry.scripts]
 youtube_transcript_api = "youtube_transcript_api.__main__:main"
