@@ -386,7 +386,7 @@ class TranscriptListFetcher:
         raise YouTubeDataUnparsable(video_id)  # pragma: no cover
 
     def _extract_captions_json(self, innertube_data: Dict, video_id: str) -> Dict:
-        self._assert_playability(innertube_data.get("playabilityStatus"), video_id)
+        self._assert_playability(innertube_data.get("playabilityStatus", {}), video_id)
 
         captions_json = innertube_data.get("captions", {}).get(
             "playerCaptionsTracklistRenderer"
