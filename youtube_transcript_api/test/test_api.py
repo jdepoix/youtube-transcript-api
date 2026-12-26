@@ -352,6 +352,16 @@ class TestYouTubeTranscriptApi(TestCase):
         self.assertEqual(exception.sub_reasons, ["Sub Reason 1", "Sub Reason 2"])
         self.assertIn("Custom Reason", str(exception))
 
+    def test_fetch__exception_if_playability_status_missing(self):
+        responses.replace(
+            responses.POST,
+            "https://www.youtube.com/youtubei/v1/player",
+            body='{"responseContext": {}}',
+        )
+
+        with self.assertRaises(TranscriptsDisabled):
+            YouTubeTranscriptApi().fetch("GJLlxj_dtq8")
+
     def test_fetch__exception_if_transcripts_disabled(self):
         responses.replace(
             responses.POST,
