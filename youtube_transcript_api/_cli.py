@@ -196,7 +196,15 @@ class YouTubeTranscriptCli:
         #     help="The cookie file that will be used for authorization with youtube.",
         # )
 
-        return self._sanitize_video_ids(parser.parse_args(self._args))
+        parsed_args = parser.parse_args(self._args)
+        if (parsed_args.webshare_proxy_username is None) != (
+            parsed_args.webshare_proxy_password is None
+        ):
+            parser.error(
+                "--webshare-proxy-username and --webshare-proxy-password must be "
+                "used together"
+            )
+        return self._sanitize_video_ids(parsed_args)
 
     def _sanitize_video_ids(self, args):
         args.video_ids = [video_id.replace("\\", "") for video_id in args.video_ids]

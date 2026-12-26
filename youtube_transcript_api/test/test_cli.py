@@ -143,6 +143,17 @@ class TestYouTubeTranscriptCli(TestCase):
         with self.assertRaises(SystemExit):
             YouTubeTranscriptCli("--format json".split())._parse_args()
 
+    def test_argument_parsing__fail_with_partial_webshare_credentials(self):
+        with self.assertRaises(SystemExit):
+            YouTubeTranscriptCli(
+                "v1 --webshare-proxy-username username".split()
+            )._parse_args()
+
+        with self.assertRaises(SystemExit):
+            YouTubeTranscriptCli(
+                "v1 --webshare-proxy-password password".split()
+            )._parse_args()
+
     def test_argument_parsing__json(self):
         parsed_args = YouTubeTranscriptCli("v1 v2 --format json".split())._parse_args()
         self.assertEqual(parsed_args.video_ids, ["v1", "v2"])
