@@ -1,6 +1,7 @@
 import json
 
 import pprint
+import re
 from typing import List, Iterable
 
 from ._transcripts import FetchedTranscript, FetchedTranscriptSnippet
@@ -177,10 +178,11 @@ class WebVTTFormatter(_TextBasedFormatter):
         # text is lost when the output is parsed. Escape it per the
         # WebVTT spec, which renders it back as '-->'.
         # https://www.w3.org/TR/webvtt1/#webvtt-cue-text-span
-        return "{}\n{}".format(
-            time_text,
-            snippet.text.replace("-->", "--&gt;"),
-        )
+        text = snippet.text.replace("-->", "--&gt;")
+        # A literal '<' starts a tag in the player. Keep complete tags and
+        # timestamps intact, but escape comparisons like '2 < 3' and 'x<5'.
+        text = re.sub(r"<(?!/?[a-zA-Z][^<>\r\n]*>|\d{2,}:[\d:.]+>)", "&lt;", text)
+        return "{}\n{}".format(time_text, text)
 
 
 class FormatterLoader:

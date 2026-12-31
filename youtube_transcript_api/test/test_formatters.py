@@ -178,6 +178,24 @@ class TestFormatters(TestCase):
 
 
 class WebVTTFormatterEscapeTest(TestCase):
+    def test_webvtt_formatter_escapes_literal_less_than_signs(self):
+        transcript = FetchedTranscript(
+            snippets=[
+                FetchedTranscriptSnippet(
+                    text="2 < 3 <i>and</i> x<5 <00:00:00.500>1<2>0",
+                    start=0.0,
+                    duration=1.0,
+                ),
+            ],
+            video_id="vid",
+            language="English",
+            language_code="en",
+            is_generated=False,
+        )
+        content = WebVTTFormatter().format_transcript(transcript)
+
+        self.assertIn("2 &lt; 3 <i>and</i> x&lt;5 <00:00:00.500>1&lt;2>0", content)
+
     def test_webvtt_formatter_escapes_arrow_in_cue_text(self):
         transcript = FetchedTranscript(
             snippets=[
